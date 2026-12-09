@@ -54,8 +54,6 @@ body.rage .shade{background:linear-gradient(#2a0f08b0 0%,transparent 30%,#2c120a
 .action svg{width:18px;height:18px}
 .secondary{border:1px solid var(--line);border-radius:10px;min-height:48px;padding:8px 16px;background:#253e31e6;color:var(--cream)}
 .secondary:hover{background:#365044;border-color:var(--gold)}
-.ad{display:grid;place-items:center;min-height:60px;border:1px dashed #d9b97760;border-radius:8px;background:#0c1d16a8;color:#c2cbb5aa;font-size:12px}
-.ad-title{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(468px,calc(100% - 32px))}
 @media(orientation:portrait){.tap{right:8%;top:62%}}
 body:not([data-s=title]) .tap{z-index:0}
 @media(max-width:700px){body:not([data-s=title]) .tap{display:none}}
@@ -135,7 +133,7 @@ body.lit .scene,body.lit .scene *{cursor:none}
 .dicon svg{width:28px;height:28px}
 .done h2{font:800 clamp(1.4rem,5vw,1.8rem)/1.3 var(--serif);margin:0 0 6px;text-wrap:balance}
 .done p{margin:0 0 20px;color:var(--muted);font-size:.92rem}
-.dacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
+.dacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 </style>
   <section class="done" id="done" hidden>
     <div class="frame">
@@ -143,13 +141,9 @@ body.lit .scene,body.lit .scene *{cursor:none}
       <h2 id="dmsg">숲이 다 들어줬어요</h2>
       <p>방금 쓴 말은 어디에도 저장되지 않았어요.</p>
       <div class="dacts"><button class="secondary" id="home2">숲으로 돌아가기</button><button class="action" id="again">한 번 더 털어놓기</button></div>
-      <!-- 애드센스: 아래 div 안에 광고 코드를 넣으세요 -->
-      <div class="ad" id="ad-result">광고 영역</div>
     </div>
   </section>
 
-  <!-- 애드센스: 아래 div 안에 광고 코드를 넣으세요 -->
-  <div class="ad ad-title" id="ad-title">광고 영역</div>
 </main>
 
 <svg class="lighter" id="lighter" viewBox="0 0 36 100" hidden aria-hidden="true">
@@ -406,11 +400,11 @@ function setMode(m){
   mode=m;for(const b of document.querySelectorAll(".modes button"))b.setAttribute("aria-pressed",b.dataset.m===m);
   if(m==="wind"&&lighterOn){setLighter(false);return}
   $("go").innerHTML=m==="fire"?ICON.fire+(lighterOn?"라이터 끄기":"라이터 켜기"):ICON.wind+"날려버리기";
-  $("phint").textContent=m==="fire"?(lighterOn?"쪽지에 불을 갖다 대세요.":`손을 멈추면 ${IDLE}초 뒤 저절로 타요.`):`손을 멈추면 ${IDLE}초 뒤 저절로 날아가요.`;
+  $("phint").textContent=m==="fire"?(lighterOn?"쪽지에 불을 갖다 대세요.":`Enter로 바로 태우기 · Shift+Enter 줄바꿈`):`Enter로 바로 날리기 · Shift+Enter 줄바꿈`;
 }
 function resetPaper(){B=null;busy=false;paper.getAnimations().forEach(a=>a.cancel());paper.classList.remove("burning");paper.style.visibility="";burn.hidden=true;t.value="";lastLen=0;clearIdle()}
 function show(s){
-  state=s;document.body.dataset.s=s;$("hero").hidden=s!=="title";$("play").hidden=s!=="play";$("done").hidden=s!=="done";$("ad-title").hidden=s!=="title";
+  state=s;document.body.dataset.s=s;$("hero").hidden=s!=="title";$("play").hidden=s!=="play";$("done").hidden=s!=="done";
   if(s!=="play"&&lighterOn)setLighter(false);
 }
 function startPlay(){resetPaper();show("play");setMode(mode);t.focus({preventScroll:true})}
@@ -425,7 +419,10 @@ $("back").onclick=()=>{resetPaper();show("title")};$("home2").onclick=()=>show("
 $("tap").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();knock(r.left+r.width/2,r.top)};
 document.querySelector(".modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b&&!busy)setMode(b.dataset.m)};
 $("go").onclick=()=>{if(busy)return;if(mode==="fire")setLighter(!lighterOn);else blow()};
-t.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(mode==="fire"){const r=paper.getBoundingClientRect();ignite(r.left+r.width*.5,r.bottom-8)}else blow()}});
+const sendNow=()=>{if(busy)return;if(mode==="fire"){const r=paper.getBoundingClientRect();ignite(r.left+r.width*.5,r.bottom-8)}else blow()};
+let pend=false;
+t.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;if(e.isComposing||e.keyCode===229){pend=true;return}e.preventDefault();sendNow()});
+t.addEventListener("compositionend",()=>{if(!pend)return;pend=false;setTimeout(()=>{t.value=t.value.replace(/\n$/,"");lastLen=t.value.length;sendNow()},0)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&lighterOn)setLighter(false)});
 gauge();document.body.dataset.s="title";
 }
