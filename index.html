@@ -101,12 +101,13 @@ body:not([data-s=title]) .tap{z-index:0}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .acts .action{margin-left:auto}
 .phint{font-size:.85rem;color:#e4e5ce;text-shadow:0 1px 6px #000;flex:1 1 180px}
-.share{margin:0;font-size:.8rem;color:#d7dcc6;text-shadow:0 1px 6px #000;text-align:center}
 .tops{display:flex;gap:8px}
 .rnote{position:fixed;z-index:4;background:#f6edd0;color:#2f3d2c;border:1px solid #d8bd80;border-radius:10px;padding:10px 14px 12px;box-shadow:0 14px 34px #06130daa;animation:rnote .45s ease-out;pointer-events:none}
 .rnote b{display:block;font:700 12px "Gowun Dodum",sans-serif;color:#7a6a3a;line-height:1.4}
 .rnote p{margin:4px 0 0;font:15px/24px var(--serif);max-height:192px;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
 .rcv{position:fixed;z-index:4;pointer-events:none}
+.rnote.me{border:2px solid #e2b85c;box-shadow:0 0 0 4px #efd79a40,0 14px 34px #06130daa}
+.rnote.me b{color:#a0701f}
 @keyframes rnote{from{opacity:0;transform:translateY(10px) scale(.96)}}
 @media(max-width:600px){.tag{padding:0 10px;font-size:.78rem}}
 .mirror{position:fixed;visibility:hidden;overflow:hidden;font:19px/1.75 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -132,7 +133,6 @@ body.lit .scene,body.lit .scene *{cursor:none}
       <span class="phint" id="phint"></span>
       <button class="action" id="go"></button>
     </div>
-    <p class="share" id="share" hidden></p>
   </section>
 
 <style>
@@ -394,8 +394,6 @@ const PII=/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+|\d{6}[-\
 const mask=s=>{let x=s;for(const w of BAD)x=x.split(w).join("♡".repeat([...w].length));return x};
 function togUI(){
   $("togTxt").textContent=live?`지금 숲에 ${Math.max(1,online)}명`:"숲에 들어가는 중";
-  $("share").hidden=false;
-  $("share").textContent=live?`태우는 동안 숲에 있는 ${Math.max(0,online-1)}명에게 이름 없이 잠깐 보였다 사라져요. 저장은 안 돼요.`:"숲에 연결하는 중이에요. 연결 전에 쓴 쪽지는 나만 보고 사라져요.";
 }
 function connect(){
   if(!together||ch)return;
@@ -410,6 +408,7 @@ function connect(){
 function disconnect(){if(ch&&sb)sb.removeChannel(ch);ch=null;live=false;online=0;togUI()}
 function share(text,m){
   sharedTo=-1;
+  {let mine=mask(text.trim());if([...mine].length>140)mine=[...mine].slice(0,140).join("")+"…";const k=m==="wind"?"wind":"fire";setTimeout(()=>showNote({n:"나 · "+myNick,t:mine,m:k,me:true}),k==="fire"?900:600)}
   if(!together||!live||!ch)return;
   const clean=text.trim();
   if(PII.test(clean)){sharedTo=-2;return}
@@ -442,7 +441,7 @@ function spot(w,h){
 }
 function showNote(note){
   showing++;
-  const el=document.createElement("div");el.className="rnote";
+  const el=document.createElement("div");el.className="rnote"+(note.me?" me":"");
   const b=document.createElement("b");b.textContent=note.n;const p=document.createElement("p");p.textContent=note.t;el.append(b,p);
   el.style.width=Math.min(250,W*.62)+"px";el.style.visibility="hidden";document.body.appendChild(el);
   const w=el.offsetWidth,h=el.offsetHeight,pos=spot(w,h);
@@ -514,7 +513,7 @@ function showDone(k){
   if(state!=="play")return;
   let line;do{line=LINES[k][Math.random()*LINES[k].length|0]}while(line===lastLine);lastLine=line;
   $("dmsg").textContent=line;$("dicon").innerHTML=ICON[k];
-  $("dsub").textContent=sharedTo>0?`숲에 있던 ${sharedTo}명에게 이름 없이 잠깐 보였다가 사라졌어요. 어디에도 저장되지 않았어요.`:sharedTo===-2?"개인정보가 있어서 나만 보고 태웠어요. 어디에도 저장되지 않았어요.":"방금 쓴 말은 어디에도 저장되지 않았어요.";
+  $("dsub").textContent="방금 쓴 말은 어디에도 저장되지 않았어요.";
   show("done");resetPaper();rage=Math.min(rage,20);gauge();$("again").focus({preventScroll:true});
 }
 $("start").onclick=startPlay;$("again").onclick=startPlay;
