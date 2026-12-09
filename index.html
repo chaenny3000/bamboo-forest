@@ -131,6 +131,7 @@ body[data-theme=snow] .av img{filter:drop-shadow(0 2px 2px #0006) brightness(1.0
 .rx{display:flex;gap:4px;margin-top:6px}
 .rx button{border:0;border-radius:10px;min-height:28px;padding:0 9px;font-size:12px;background:#2b352714;color:#3e4a38}
 .rx button:hover{background:#2b352726}
+.rx .hide{margin-left:auto;background:none;color:#8a8f80;padding:0 4px}
 .rx[aria-disabled=true] button{opacity:.35;pointer-events:none}
 .rc{font-size:11px;color:#8a5a20;margin-top:3px}
 .pop{position:fixed;left:0;top:0;z-index:9;padding:3px 10px;border-radius:12px;background:#efd79a;color:#2a2410;font-size:12px;font-weight:700;pointer-events:none;box-shadow:0 4px 12px #0006;animation:float 1.6s ease-out forwards}
@@ -182,6 +183,12 @@ body[data-theme=snow] .av img{filter:drop-shadow(0 2px 2px #0006) brightness(1.0
 .room small{color:#d1dac4;font-size:.78rem}
 .room .n{margin-top:4px;padding:1px 9px;border-radius:9px;background:#0f231b;color:#cfe7b8;font-size:.76rem}
 .gate .foot{margin:16px 0 0;color:#a9b5a0;font-size:.76rem}
+.about{margin:16px 0 0;text-align:left;border-top:1px solid var(--line);padding-top:12px}
+.about summary{cursor:pointer;color:#efd79a;font-size:.85rem;text-align:center;list-style:none;min-height:32px}
+.about summary::-webkit-details-marker{display:none}
+.about p{margin:8px 0 0;color:#d1dac4;font-size:.82rem;line-height:1.65}
+.links{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.74rem;color:#8a978a}
+.links a{color:#a9b5a0}
 .sib{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;padding:0 14px;border:1px solid var(--line);border-radius:20px;color:#efd79a;font-size:.82rem;text-decoration:none}
 .sib:hover{border-color:var(--gold);background:#243c31}
 @media(max-width:480px){.rooms{grid-template-columns:1fr}.room{grid-template-columns:auto 1fr auto;justify-items:start;text-align:left;align-items:center;column-gap:12px;padding:12px 14px}.room .ic{grid-row:span 2}.room .n{grid-row:span 2;margin:0}}
@@ -192,8 +199,14 @@ body[data-theme=snow] .av img{filter:drop-shadow(0 2px 2px #0006) brightness(1.0
     <p class="sub">모닥불에 둘러앉아 하고 싶은 말을 던져요.<br>잠깐 보였다가 불 속에서 타 사라져요.</p>
     <div class="me-row"><span id="meAni"></span><div><small>오늘 너는</small><b id="meNick"></b></div><button class="reroll" id="reroll">다른 동물</button></div>
     <div class="rooms" id="rooms"></div>
+    <details class="about"><summary>대나무숲은 어떤 곳이에요?</summary>
+      <p>임금님 귀는 당나귀 귀처럼, 어디에도 못 한 말을 털어놓고 태워 버리는 익명 모닥불이에요. 숲을 고르면 동물 닉네임으로 모닥불 가에 앉고, 아래 칸에 쓰고 Enter를 누르면 내 동물 머리 위에 말풍선이 떴다가 불 속으로 던져져 타 사라져요.</p>
+      <p>같은 숲에 있는 사람들에게만 그 순간 잠깐 보이고, 글은 어디에도 저장되지 않아요. 남의 말풍선엔 토닥·ㅋㅋ·나도로 반응할 수 있고, 보기 싫은 말은 숨길 수 있어요. 욕설은 가려지고 전화번호·이메일 같은 개인정보는 다른 사람에게 보내지 않아요.</p>
+      <p>세게 빨리 칠수록 분노 게이지가 차오르고 불이 더 크게 타올라요. 반짝이는 대나무를 두드려 보세요.</p>
+    </details>
     <p class="foot">아무것도 저장되지 않아요. 욕은 가려지고 개인정보는 보내지지 않아요.</p>
     <a class="sib" href="https://momogarden.kr/">머리 식히러 · 모모가든 초성퀴즈 하러 가기 →</a>
+    <nav class="links"><a href="https://momogarden.kr/privacy.html#forest">개인정보처리방침</a><span>·</span><a href="mailto:doreen078@naver.com">문의 doreen078@naver.com</a></nav>
   </div></div>
 </div>
 
@@ -205,6 +218,9 @@ const scene=$("scene"),fx=$("fx"),cx=fx.getContext("2d"),t=$("t"),ring=$("ring")
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const BAD=["씨발","시발","ㅅㅂ","ㅆㅂ","병신","ㅂㅅ","개새","좆","존나","ㅈㄴ","지랄","새끼","미친","꺼져","짜증"];
+const MASK=["씨발","시발","씨바","씨빨","시바","ㅅㅂ","ㅆㅂ","ㅅ1ㅂ","병신","븅신","빙신","ㅂㅅ","개새끼","개새","개색","개쌔","개세끼","좆","존나","졸라","ㅈㄴ","ㅈ같","지랄","ㅈㄹ","새끼","섀끼","쌔끼","미친놈","미친년","미친새","닥쳐","염병","엠창","느금","니애미","니에미","니미","애미","애비","창녀","걸레","보지","자지","섹스","야동","강간","한남충","한녀","김치녀","틀딱","급식충","맘충","애자","찐따","병자","좆같","fuck","shit","bitch"];
+const maskRe=new RegExp([...MASK].sort((x,y)=>y.length-x.length).map(w=>[...w].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("[\\s._*~!-]*")).join("|"),"gi");
+const SOS=/자살|죽고\s*싶|죽을래|사라지고\s*싶|살기\s*싫|자해|뛰어내리/;
 const ROOMS={rain:{name:"비 오는 숲",desc:"빗소리 들으며",ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8a3.5 3.5 0 0 1-.5 7z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>'},
   night:{name:"밤 숲",desc:"반딧불이랑 조용히",ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'},
   snow:{name:"눈 오는 숲",desc:"하얗게 덮이는",ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4 7l16 10M20 7L4 17M9 3l3 3 3-3M9 21l3-3 3 3"/></svg>'}};
@@ -401,7 +417,7 @@ function showBubble(note){
   if(a.el)act(a.el,"talk",1000);
   const b=document.createElement("div");b.className="bub"+(note.me?" me":"")+(note.r>60?" mad":"");
   const tx=document.createElement("div");tx.textContent=note.t;b.appendChild(tx);
-  if(!note.me){const rx=document.createElement("div");rx.className="rx";for(const k of ["토닥","ㅋㅋ","나도"]){const bt=document.createElement("button");bt.type="button";bt.textContent=k;bt.onclick=e=>{e.stopPropagation();react(note,k,rx)};rx.appendChild(bt)}b.appendChild(rx)}
+  if(!note.me){const rx=document.createElement("div");rx.className="rx";for(const k of ["토닥","ㅋㅋ","나도"]){const bt=document.createElement("button");bt.type="button";bt.textContent=k;bt.onclick=e=>{e.stopPropagation();react(note,k,rx)};rx.appendChild(bt)}const hd=document.createElement("button");hd.type="button";hd.className="hide";hd.textContent="숨기기";hd.onclick=e=>{e.stopPropagation();muted.add(note.from);b.remove();delete bubs[note.mid];say("이 동물의 말은 이제 안 보여요")};rx.appendChild(hd);b.appendChild(rx)}
   const rc=document.createElement("div");rc.className="rc";rc.hidden=true;b.appendChild(rc);
   b.style.visibility="hidden";document.body.appendChild(b);
   const w=b.offsetWidth,h=b.offsetHeight;let x=Math.max(8,Math.min(W-w-8,a.x-w/2)),y=Math.max(60,a.y-h-4);
@@ -412,6 +428,7 @@ function showBubble(note){
   setTimeout(()=>throwIn(note,b),hold);
 }
 function throwIn(note,b){
+  if(!b.isConnected)return;
   const r=b.getBoundingClientRect(),dx=FX-(r.left+r.width/2),dy=FY-34-(r.top+r.height/2);
   b.classList.add("burn");S.whoosh();act(avEls[note.from],"throw",700);
   const trail=setInterval(()=>{const q=b.getBoundingClientRect();if(!reduce){ember(q.left+q.width/2+rnd(-10,10),q.top+q.height/2);if(Math.random()<.6)flame(q.left+q.width/2,q.top+q.height/2,rnd(8,14),rnd(250,400),-.03)}},40);
@@ -442,7 +459,7 @@ t.addEventListener("input",()=>{
 /* ---------- 실시간: Supabase Realtime (Broadcast + Presence, 저장 없음) ---------- */
 const SB_URL="https://omprbxefgfxvifwgzvzr.supabase.co",SB_KEY="sb_publishable_s5SLcCSdUg5PE23IPW_3eA_jAqFU3xV";
 const PII=/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+|\d{6}[-\s]?[1-4]\d{6}/;
-const mask=s=>{let x=s;for(const w of BAD)x=x.split(w).join("♡".repeat([...w].length));return x};
+const mask=s=>s.replace(maskRe,m=>"♡".repeat(Math.min(6,[...m.replace(/[\s._*~!-]/g,"")].length)));
 const cut=s=>{const a=[...s];return a.length>120?a.slice(0,120).join("")+"…":s};
 let sb=null;const chs={},counts={rain:0,night:0,snow:0},live={};let lastSend=0;
 function roomsUI(){
@@ -465,23 +482,25 @@ function connect(){
     ch.subscribe(st=>{live[k]=st==="SUBSCRIBED";if(live[k]&&k===room)ch.track({n:myNick,a:myAni});roomsUI()});
   }
 }
-const seen={};
+const seen={},muted=new Set();
 function receive(p){
   if(!p||typeof p.t!=="string"||!p.t.trim())return;
-  const from=String(p.from||"").slice(0,12),now=Date.now();if(seen[from]&&now-seen[from]<2500)return;seen[from]=now;
+  const from=String(p.from||"").slice(0,12),now=Date.now();if(muted.has(from))return;if(seen[from]&&now-seen[from]<2500)return;seen[from]=now;
   const text=cut(mask(p.t));if(PII.test(text))return;
   if(!members[from]&&typeof p.n==="string"&&AN[p.a]){members[from]={n:p.n.slice(0,12),a:p.a};layout()}
   showBubble({mid:String(p.mid||Math.random()).slice(0,16),from,t:text,r:Math.max(0,Math.min(100,+p.r||0)),me:false});
 }
 function react(note,k,rx){rx.setAttribute("aria-disabled","true");act(avEls[myId],"nod",600);showReact(note.mid,k,note.from);const ch=chs[room];if(ch&&live[room])ch.send({type:"broadcast",event:"react",payload:{mid:note.mid,k,to:note.from}})}
-let msgT=0;const say=m=>{$("msg").textContent=m;clearTimeout(msgT);msgT=setTimeout(()=>$("msg").textContent="",2500)};
+let msgT=0;const say=(m,ms=2500)=>{$("msg").textContent=m;clearTimeout(msgT);msgT=setTimeout(()=>$("msg").textContent="",ms)};
 function send(){
   const raw=t.value.trim();if(!raw||!room)return;
   const now=Date.now();if(now-lastSend<3000){say("조금만 천천히 던져요");return}lastSend=now;
+  const sos=SOS.test(raw);
   const text=cut(mask(raw)),r=Math.round(rage),mid=myId+now.toString(36);
   showBubble({mid,from:myId,t:text,r,me:true});
   const ch=chs[room];if(ch&&live[room]&&!PII.test(raw))ch.send({type:"broadcast",event:"note",payload:{mid,from:myId,n:myNick,a:myAni,t:text,r}});
   if(PII.test(raw))say("개인정보가 있어서 나만 봤어요");
+  if(sos)say("많이 힘들면 109(자살예방 상담전화, 24시간)에 전화해서 털어놔도 돼요.",12000);
   t.value="";lastLen=0;grow();$("send").disabled=true;rage=Math.min(rage,35);gauge();
 }
 $("bar").addEventListener("submit",e=>{e.preventDefault();send();t.focus({preventScroll:true})});
