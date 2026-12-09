@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#122a22">
-<title>대나무숲</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ3YFTVCZC"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-KJ3YFTVCZC');</script>
+<title>대나무숲 · 털어놓고 태워 버리는 익명 모닥불</title>
+<link rel="canonical" href="https://forest.momogarden.kr/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="대나무숲"><meta property="og:title" content="대나무숲 · 털어놓고 태워 버리는 익명 모닥불"><meta property="og:description" content="못 한 말, 모닥불에 던지면 잠깐 보였다가 타서 사라져요. 아무 데도 저장되지 않아요."><meta property="og:url" content="https://forest.momogarden.kr/"><meta property="og:image" content="https://forest.momogarden.kr/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="대나무숲 모닥불에 동물 친구들과 둘러앉아 하고 싶은 말을 던져요. 말은 잠깐 말풍선으로 보였다가 불 속에서 타 사라져요. 아무 데도 저장되지 않아요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -214,6 +218,7 @@ body[data-theme=snow] .av img{filter:drop-shadow(0 2px 2px #0006) brightness(1.0
 <script>
 {
 const $=id=>document.getElementById(id);
+const ev=(n,p)=>{try{window.gtag&&gtag("event",n,p||{})}catch(e){}};
 const scene=$("scene"),fx=$("fx"),cx=fx.getContext("2d"),t=$("t"),ring=$("ring");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -490,14 +495,14 @@ function receive(p){
   if(!members[from]&&typeof p.n==="string"&&AN[p.a]){members[from]={n:p.n.slice(0,12),a:p.a};layout()}
   showBubble({mid:String(p.mid||Math.random()).slice(0,16),from,t:text,r:Math.max(0,Math.min(100,+p.r||0)),me:false});
 }
-function react(note,k,rx){rx.setAttribute("aria-disabled","true");act(avEls[myId],"nod",600);showReact(note.mid,k,note.from);const ch=chs[room];if(ch&&live[room])ch.send({type:"broadcast",event:"react",payload:{mid:note.mid,k,to:note.from}})}
+function react(note,k,rx){rx.setAttribute("aria-disabled","true");ev("forest_react",{kind:k});act(avEls[myId],"nod",600);showReact(note.mid,k,note.from);const ch=chs[room];if(ch&&live[room])ch.send({type:"broadcast",event:"react",payload:{mid:note.mid,k,to:note.from}})}
 let msgT=0;const say=(m,ms=2500)=>{$("msg").textContent=m;clearTimeout(msgT);msgT=setTimeout(()=>$("msg").textContent="",ms)};
 function send(){
   const raw=t.value.trim();if(!raw||!room)return;
   const now=Date.now();if(now-lastSend<3000){say("조금만 천천히 던져요");return}lastSend=now;
   const sos=SOS.test(raw);
   const text=cut(mask(raw)),r=Math.round(rage),mid=myId+now.toString(36);
-  showBubble({mid,from:myId,t:text,r,me:true});
+  showBubble({mid,from:myId,t:text,r,me:true});ev("forest_send",{room,rage:r});
   const ch=chs[room];if(ch&&live[room]&&!PII.test(raw))ch.send({type:"broadcast",event:"note",payload:{mid,from:myId,n:myNick,a:myAni,t:text,r}});
   if(PII.test(raw))say("개인정보가 있어서 나만 봤어요");
   if(sos)say("많이 힘들면 109(자살예방 상담전화, 24시간)에 전화해서 털어놔도 돼요.",12000);
@@ -511,7 +516,7 @@ t.addEventListener("compositionend",()=>{if(!pend)return;pend=false;setTimeout((
 /* ---------- 숲 들어가기 / 바꾸기 ---------- */
 function enter(k){
   if(room&&room!==k&&chs[room]&&live[room])chs[room].untrack();
-  room=k;document.body.dataset.theme=k;sky.length=0;members={};setNpcs(k);
+  room=k;document.body.dataset.theme=k;ev("forest_enter",{room:k});sky.length=0;members={};setNpcs(k);
   for(const id of Object.keys(avEls)){avEls[id].remove();delete avEls[id]}
   for(const id of Object.keys(bubs)){bubs[id].b.remove();delete bubs[id]}
   try{localStorage.setItem("bamboo-me",JSON.stringify({a:myAni,n:myNick}));localStorage.setItem("bamboo-room",k)}catch(e){}
